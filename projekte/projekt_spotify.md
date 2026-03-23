@@ -34,21 +34,31 @@ Der Datensatz enthält die ~950 meistgestreamten Songs auf Spotify im Jahr 2023 
 
 ### Herunterladen
 
-Der Datensatz liegt als CSV-Datei vor. Lege die Datei `spotify-2023.csv` in deinen Projektordner und lade sie so:
+Du brauchst nichts manuell herunterzuladen. Füge einfach diese Zeile in deinen Python-Code ein:
 
 ```python
+import kagglehub
 import pandas as pd
 
-df = pd.read_csv("data/spotify-2023.csv", encoding="latin-1")
+# Download latest version
+path = kagglehub.dataset_download("nelgiriyewithana/top-spotify-songs-2023")
+print("Path to dataset files:", path)
+
+# Lade die CSV-Datei
+df = pd.read_csv(f"{path}/spotify-2023.csv", encoding="latin-1")
 
 print(df.head())       # Erste 5 Zeilen
 print(df.columns)      # Alle Spalten
 print(df.shape)        # Wie viele Songs und Spalten?
+
+df.to_csv("data/spotify_2023.csv", index=False)
 ```
 
 > **Hinweis:** Der Parameter `encoding="latin-1"` ist wichtig, weil der Datensatz Sonderzeichen enthält (z.B. in Künstlernamen).
 
-> **Datei besorgen:** Deine Mentorin stellt dir die CSV-Datei bereit. Sie stammt vom Datensatz ["Most Streamed Spotify Songs 2023"](https://www.kaggle.com/datasets/nelgiriyewithana/top-spotify-songs-2023) auf Kaggle.
+> **Hinweis**: Lade dir den Datensatz mit Hilfe des Codes oben von Kaggle herunter und speichere ihn dir lokal, damit du später schneller darauf zugreifen kannst.
+Nutze dafür `df.to_csv("data/spotify_2023.csv", index=False)`.
+Danach kannst du die lokale Datei mit `pd.read_csv("data/spotify_2023.csv")` in deinem Dashboard laden, ohne jedes Mal die Daten aus dem Internet zu holen.
 
 ### Was ist im Datensatz?
 
@@ -56,16 +66,28 @@ print(df.shape)        # Wie viele Songs und Spalten?
 |--------|-----------|
 | `track_name` | Titel des Songs |
 | `artist(s)_name` | Künstlername(n) |
-| `streams` | Anzahl der Streams gesamt |
+| `artist_count` | Anzahl der Künstler, die an dem Song beteiligt sind |
 | `released_year` | Erscheinungsjahr |
-| `bpm` | Beats per Minute (Tempo) |
+| `released_month` | Erscheinungsmonat (1–12) |
+| `released_day` | Erscheinungstag (1–31) |
+| `in_spotify_playlists` | Anzahl der Spotify-Playlists, in denen der Song enthalten ist |
+| `in_spotify_charts` | Platzierung in Spotify-Charts (Anzahl der Länder) |
+| `streams` | Gesamtanzahl der Streams auf Spotify |
+| `in_apple_playlists` | Anzahl der Apple Music-Playlists, in denen der Song enthalten ist |
+| `in_apple_charts` | Platzierung in Apple Music-Charts (Anzahl der Länder) |
+| `in_deezer_playlists` | Anzahl der Deezer-Playlists, in denen der Song enthalten ist |
+| `in_deezer_charts` | Platzierung in Deezer-Charts (Anzahl der Länder) |
+| `in_shazam_charts` | Platzierung in Shazam-Charts (Anzahl der Länder) |
+| `bpm` | Beats per Minute – Tempo des Songs |
+| `key` | Tonart (C, D, E, F, G, A, B) |
+| `mode` | Tongeschlecht (Major = Dur/fröhlich, Minor = Moll/nachdenklich) |
 | `danceability_%` | Wie tanzbar ist der Song? (0–100) |
 | `valence_%` | Stimmung: niedrig = melancholisch, hoch = fröhlich (0–100) |
 | `energy_%` | Energie/Intensität des Songs (0–100) |
 | `acousticness_%` | Wie akustisch (unverstärkt) klingt der Song? (0–100) |
-| `instrumentalness_%` | Wie viel Gesang hat der Song? (niedriger Wert = viel Gesang) |
-| `key` | Tonart (C, D, E, F, G, A, B) |
-| `mode` | Tongeschlecht (Major = fröhlich, Minor = moll) |
+| `instrumentalness_%` | Anteil an Instrumentalmusik – niedriger Wert = viel Gesang (0–100) |
+| `liveness_%` | Klingt der Song wie eine Live-Aufnahme? (0–100) |
+| `speechiness_%` | Wie viel gesprochenes Wort enthält der Song? (0–100, hoch = viel Sprache/Rap) |
 
 ---
 

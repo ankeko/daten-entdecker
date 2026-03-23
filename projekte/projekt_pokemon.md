@@ -45,9 +45,11 @@ df = pd.read_csv(url)
 print(df.head())       # Erste 5 Zeilen anzeigen
 print(df.columns)      # Alle Spalten anzeigen
 print(df.shape)        # Wie viele Zeilen und Spalten?
+
+df.to_csv("data/pokemon.csv", index=False)
 ```
 
-Hinweis: Lade dir den Datensatz mit `pd.read_csv()` direkt von der URL und speichere ihn dir lokal, damit du später schneller darauf zugreifen kannst.
+> **Hinweis**: Lade dir den Datensatz mit `pd.read_csv()` direkt von der URL und speichere ihn dir lokal, damit du später schneller darauf zugreifen kannst.
 Nutze dafür `df.to_csv("data/pokemon.csv", index=False)`.
 Danach kannst du die lokale Datei mit `pd.read_csv("data/pokemon.csv")` in deinem Dashboard laden, ohne jedes Mal die Daten aus dem Internet zu holen.
 

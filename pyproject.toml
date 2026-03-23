@@ -5,6 +5,7 @@ description = "Praktikumsprojekte zur Datenexploration"
 requires-python = ">=3.14"
 dependencies = [
     "gradio>=6.9.0",
+    "kagglehub>=1.0.0",
     "pandas",
     "plotly",
     "requests",

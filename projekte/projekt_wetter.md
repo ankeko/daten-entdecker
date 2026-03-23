@@ -38,7 +38,7 @@ Du nutzt echte historische Wetterdaten von **Open-Meteo** – einem kostenlosen,
 import requests
 import pandas as pd
 
-def lade_wetterdaten(stadt, latitude, longitude, start="1990-01-01", end="2024-12-31"):
+def lade_wetterdaten(stadt, latitude, longitude, start="1990-01-01", end="2025-12-31"):
     url = "https://archive-api.open-meteo.com/v1/archive"
     params = {
         "latitude": latitude,
@@ -64,11 +64,16 @@ muenster = lade_wetterdaten("Muenster", latitude=51.57, longitude=7.37)
 print(muenster.head())
 print(muenster.columns)
 print(muenster.shape)   # Wie viele Tage hat der Datensatz?
+
+muenster.to_csv("data/wetter_muenster.csv", index=False)
 ```
 
-Hinweis: Lade dir den Datensatz mit dem Skript oben direkt von der URL und speichere ihn dir lokal, damit du später schneller darauf zugreifen kannst.
+> **Hinweis:** Lade dir den Datensatz mit dem Skript oben direkt von der URL und speichere ihn dir lokal, damit du später schneller darauf zugreifen kannst.
 Nutze dafür `df.to_csv("data/wetter_muenster.csv", index=False)`.
 Danach kannst du die lokale Datei mit `pd.read_csv("data/wetter_muenster.csv")` in deinem Dashboard laden, ohne jedes Mal die Daten aus dem Internet zu holen.
+
+> **Hinweis:** Für weitere Vergleiche kannst du die Daten für andere Städte mit den entsprechenden Koordinaten laden. Einfach die Funktion `lade_wetterdaten()` mit den neuen Koordinaten aufrufen
+> und die Daten lokal unter dem Stadtnamen speichern.
 
 ### Weitere Städte (Koordinaten zum Ausprobieren)
 
@@ -80,7 +85,7 @@ Danach kannst du die lokale Datei mit `pd.read_csv("data/wetter_muenster.csv")` 
 | Köln | 50.94 | 6.96 |
 | Frankfurt | 50.11 | 8.68 |
 
-### Was bekommst du?
+### Was ist im Datensatz?
 
 | Spalte | Bedeutung |
 |--------|-----------|
