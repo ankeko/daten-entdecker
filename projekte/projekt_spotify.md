@@ -13,6 +13,19 @@ Stelle sicher, dass du beide Setup-Dokumente durchgearbeitet hast:
 - [Python-Umgebung einrichten](../instructions/setup_umgebung.md)
 - [Claude Code einrichten](../instructions/setup_claude_code.md)
 
+### Startpunkt: Dein erstes Dashboard
+
+Bevor du mit Pokémon-Daten loslegst, schau dir die Starter-App an – sie zeigt dir, wie Gradio und Streamlit grundsätzlich funktionieren:
+
+- **Gradio:** [`../app_gradio.py`](../app_gradio.py) → starten mit `python app_gradio.py`
+- **Streamlit:** [`../app_streamlit.py`](../app_streamlit.py) → starten mit `streamlit run app_streamlit.py`
+
+Mit `make gradio` oder `make streamlit` kannst du die Apps auch direkt über Make starten und in deinem Browser öffnen.
+
+Mit diesem Code als Basis kannst du dein Spotify-Dashboard Schritt für Schritt aufbauen.
+Suche dir eins der beiden Frameworks aus und kopiere die entsprechende Datei als Startpunkt für dein Pokémon-Dashboard.
+Frag Claude Code, wenn du nicht weißt, wie du bestimmte Elemente hinzufügen kannst!
+
 ---
 
 ## Der Datensatz
@@ -26,7 +39,7 @@ Der Datensatz liegt als CSV-Datei vor. Lege die Datei `spotify-2023.csv` in dein
 ```python
 import pandas as pd
 
-df = pd.read_csv("spotify-2023.csv", encoding="latin-1")
+df = pd.read_csv("data/spotify-2023.csv", encoding="latin-1")
 
 print(df.head())       # Erste 5 Zeilen
 print(df.columns)      # Alle Spalten
@@ -58,7 +71,7 @@ print(df.shape)        # Wie viele Songs und Spalten?
 
 ## Erste Erkundungsfragen
 
-Diese Fragen helfen dir, den Datensatz kennenzulernen. Nutze Claude Code wenn du nicht weißt wie!
+Fang mit diesen Fragen an – sie helfen dir, den Datensatz zu verstehen.
 
 1. **Welche Künstler haben die meisten Songs in den Top-Charts?**
    Tipp: Schau dir `artist(s)_name` an. Welche Funktion zählt, wie oft jeder Name vorkommt?
@@ -122,52 +135,8 @@ Dein Dashboard soll Musik-Fans ansprechen und zeigen, was hinter den Stream-Zahl
 - **Filter:** Nutzer gibt einen Künstler ein → Dashboard zeigt nur seine Songs
 - **Jahres-Slider:** Nur Songs aus einem bestimmten Erscheinungsjahr anzeigen
 
-### Beispiel-Struktur für Gradio
-
-```python
-import gradio as gr
-import plotly.express as px
-import pandas as pd
-
-df = pd.read_csv("spotify-2023.csv", encoding="latin-1")
-
-# Streams als Zahl sicherstellen
-df["streams"] = pd.to_numeric(df["streams"], errors="coerce")
-
-def zeige_scatter(farbe_nach):
-    fig = px.scatter(
-        df, x="danceability_%", y="energy_%",
-        color=farbe_nach if farbe_nach != "Keine" else None,
-        hover_name="track_name",
-        hover_data=["artist(s)_name", "streams"],
-        title="Tanzbarkeit vs. Energie",
-        labels={"danceability_%": "Tanzbarkeit", "energy_%": "Energie"}
-    )
-    return fig
-
-with gr.Blocks() as demo:
-    gr.Markdown("# Spotify Top Songs 2023")
-
-    with gr.Row():
-        farb_auswahl = gr.Dropdown(
-            choices=["Keine", "mode", "key"],
-            value="Keine",
-            label="Einfärben nach"
-        )
-
-    scatter = gr.Plot()
-    farb_auswahl.change(fn=zeige_scatter, inputs=farb_auswahl, outputs=scatter)
-
-    # Top-10 Tabelle
-    gr.Markdown("## Top 10 Songs nach Streams")
-    top10 = df.nlargest(10, "streams")[["track_name", "artist(s)_name", "streams"]]
-    gr.DataFrame(value=top10)
-
-demo.launch()
-```
-
 ---
 
-## Viel Spaß!
+Wenn du fertig bist, kannst du dein Dashboard mit `gradio deploy` öffentlich machen.
 
-Musik und Daten – eine spannende Kombination. Du wirst überrascht sein, wie viel Mathematik hinter einem erfolgreichen Song steckt. Wenn du fertig bist, kannst du dein Dashboard mit `gradio deploy` öffentlich machen.
+## Viel Spaß!

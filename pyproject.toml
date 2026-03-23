@@ -4,9 +4,11 @@ version = "0.1.0"
 description = "Praktikumsprojekte zur Datenexploration"
 requires-python = ">=3.14"
 dependencies = [
+    "gradio>=6.9.0",
     "pandas",
     "plotly",
     "requests",
+    "streamlit>=1.55.0",
 ]
 
 [dependency-groups]

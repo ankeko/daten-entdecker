@@ -13,6 +13,19 @@ Stelle sicher, dass du beide Setup-Dokumente durchgearbeitet hast:
 - [Python-Umgebung einrichten](../instructions/setup_umgebung.md)
 - [Claude Code einrichten](../instructions/setup_claude_code.md)
 
+### Startpunkt: Dein erstes Dashboard
+
+Bevor du mit Pokémon-Daten loslegst, schau dir die Starter-App an – sie zeigt dir, wie Gradio und Streamlit grundsätzlich funktionieren:
+
+- **Gradio:** [`../app_gradio.py`](../app_gradio.py) → starten mit `python app_gradio.py`
+- **Streamlit:** [`../app_streamlit.py`](../app_streamlit.py) → starten mit `streamlit run app_streamlit.py`
+
+Mit `make gradio` oder `make streamlit` kannst du die Apps auch direkt über Make starten und in deinem Browser öffnen.
+
+Mit diesem Code als Basis kannst du dein Pokémon-Dashboard Schritt für Schritt aufbauen.
+Suche dir eins der beiden Frameworks aus und kopiere die entsprechende Datei als Startpunkt für dein Pokémon-Dashboard.
+Frag Claude Code, wenn du nicht weißt, wie du bestimmte Elemente hinzufügen kannst!
+
 ---
 
 ## Der Datensatz
@@ -33,6 +46,10 @@ print(df.head())       # Erste 5 Zeilen anzeigen
 print(df.columns)      # Alle Spalten anzeigen
 print(df.shape)        # Wie viele Zeilen und Spalten?
 ```
+
+Hinweis: Lade dir den Datensatz mit `pd.read_csv()` direkt von der URL und speichere ihn dir lokal, damit du später schneller darauf zugreifen kannst.
+Nutze dafür `df.to_csv("data/pokemon.csv", index=False)`.
+Danach kannst du die lokale Datei mit `pd.read_csv("data/pokemon.csv")` in deinem Dashboard laden, ohne jedes Mal die Daten aus dem Internet zu holen.
 
 ### Was ist im Datensatz?
 
@@ -55,7 +72,7 @@ print(df.shape)        # Wie viele Zeilen und Spalten?
 
 ## Erste Erkundungsfragen
 
-Fang mit diesen Fragen an – sie sind einsteigerfreundlich und helfen dir, den Datensatz zu verstehen. Nutze Claude Code wenn du nicht weißt, wie du sie beantwortest!
+Fang mit diesen Fragen an – sie helfen dir, den Datensatz zu verstehen.
 
 1. **Welcher Pokémon-Typ ist am häufigsten?**
    Tipp: Schau dir die Spalte `Type 1` an. Wie kannst du zählen, wie viele Pokémon es pro Typ gibt?
@@ -114,45 +131,8 @@ Dein Dashboard soll jemanden ansprechen, der Pokémon kennt und etwas über die 
 - **Vergleich:** Legendäre vs. nicht-legendäre Pokémon in einem Diagramm
 - **Generationen-Vergleich:** Durchschnittlicher `Total`-Wert pro Generation als Balkendiagramm
 
-### Beispiel-Struktur für Gradio
-
-```python
-import gradio as gr
-import plotly.express as px
-import pandas as pd
-
-# Daten laden
-url = "https://gist.githubusercontent.com/armgilles/194bcff35001e7eb53a2a8b441e8b2c6/raw/pokemon.csv"
-df = pd.read_csv(url)
-typen = sorted(df["Type 1"].unique().tolist())
-
-def zeige_typ(typ):
-    gefiltert = df[df["Type 1"] == typ]
-    chart = px.scatter(gefiltert, x="Attack", y="Defense",
-                       hover_name="Name", title=f"Pokémon vom Typ {typ}")
-    tabelle = gefiltert[["Name", "HP", "Attack", "Defense", "Total"]].head(10)
-    return chart, tabelle
-
-with gr.Blocks() as demo:
-    gr.Markdown("# Pokémon Explorer")
-
-    with gr.Row():
-        typ_auswahl = gr.Dropdown(choices=typen, label="Typ auswählen")
-
-    with gr.Row():
-        plot_output = gr.Plot()
-        tabelle_output = gr.DataFrame()
-
-    typ_auswahl.change(fn=zeige_typ, inputs=typ_auswahl,
-                       outputs=[plot_output, tabelle_output])
-
-demo.launch()
-```
-
-> Nutze diesen Code als Startpunkt und baue ihn aus. Frag Claude Code, wenn du weitere Elemente hinzufügen möchtest!
-
 ---
 
-## Viel Spaß!
+Wenn du fertig bist, kannst du dein Dashboard mit `gradio deploy` öffentlich machen.
 
-Pokémon-Daten sind perfekt zum Üben: überschaubar, klar strukturiert, und es gibt immer noch eine interessante Frage mehr zu stellen. Wenn du fertig bist, kannst du dein Dashboard mit `gradio deploy` öffentlich machen und den Link teilen.
+## Viel Spaß!

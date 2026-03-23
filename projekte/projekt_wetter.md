@@ -13,11 +13,18 @@ Stelle sicher, dass du beide Setup-Dokumente durchgearbeitet hast:
 - [Python-Umgebung einrichten](../instructions/setup_umgebung.md)
 - [Claude Code einrichten](../instructions/setup_claude_code.md)
 
-Zusätzlich brauchst du ein weiteres Paket:
+### Startpunkt: Dein erstes Dashboard
 
-```bash
-pip install requests
-```
+Bevor du mit Pokémon-Daten loslegst, schau dir die Starter-App an – sie zeigt dir, wie Gradio und Streamlit grundsätzlich funktionieren:
+
+- **Gradio:** [`../app_gradio.py`](../app_gradio.py) → starten mit `python app_gradio.py`
+- **Streamlit:** [`../app_streamlit.py`](../app_streamlit.py) → starten mit `streamlit run app_streamlit.py`
+
+Mit `make gradio` oder `make streamlit` kannst du die Apps auch direkt über Make starten und in deinem Browser öffnen.
+
+Mit diesem Code als Basis kannst du dein Wetter-Dashboard Schritt für Schritt aufbauen.
+Suche dir eins der beiden Frameworks aus und kopiere die entsprechende Datei als Startpunkt für dein Pokémon-Dashboard.
+Frag Claude Code, wenn du nicht weißt, wie du bestimmte Elemente hinzufügen kannst!
 
 ---
 
@@ -51,13 +58,17 @@ def lade_wetterdaten(stadt, latitude, longitude, start="1990-01-01", end="2024-1
     df["monat"] = df["date"].dt.month
     return df
 
-# Berlin laden (Koordinaten: 52.52°N, 13.41°O)
-berlin = lade_wetterdaten("Berlin", latitude=52.52, longitude=13.41)
+# Münster laden (Koordinaten: 51.57°N, 7.37°O)
+muenster = lade_wetterdaten("Muenster", latitude=51.57, longitude=7.37)
 
-print(berlin.head())
-print(berlin.columns)
-print(berlin.shape)   # Wie viele Tage hat der Datensatz?
+print(muenster.head())
+print(muenster.columns)
+print(muenster.shape)   # Wie viele Tage hat der Datensatz?
 ```
+
+Hinweis: Lade dir den Datensatz mit dem Skript oben direkt von der URL und speichere ihn dir lokal, damit du später schneller darauf zugreifen kannst.
+Nutze dafür `df.to_csv("data/wetter_muenster.csv", index=False)`.
+Danach kannst du die lokale Datei mit `pd.read_csv("data/wetter_muenster.csv")` in deinem Dashboard laden, ohne jedes Mal die Daten aus dem Internet zu holen.
 
 ### Weitere Städte (Koordinaten zum Ausprobieren)
 
@@ -85,30 +96,32 @@ print(berlin.shape)   # Wie viele Tage hat der Datensatz?
 
 ## Erste Erkundungsfragen
 
-Diese Fragen helfen dir, die Daten kennenzulernen:
+Fang mit diesen Fragen an – sie helfen dir, den Datensatz zu verstehen.
 
-1. **In welchem Monat ist es in Berlin am wärmsten? Am kältesten?**
+1. **In welchem Monat ist es in Münster am wärmsten? Am kältesten?**
    Tipp: Gruppiere nach `monat` und berechne den Durchschnitt von `temperature_2m_max`. Zeige das als Balkendiagramm.
 
 2. **Wie viele Hitzetage (Tage mit mehr als 30°C) gab es pro Jahr?**
    Tipp: Filtere zuerst alle Zeilen wo `temperature_2m_max > 30`. Dann zähle pro Jahr.
 
-3. **In welchem Jahr hat es in Berlin am meisten geregnet?**
+3. **In welchem Jahr hat es in Münster am meisten geregnet?**
    Tipp: Summiere `precipitation_sum` pro Jahr.
 
 4. **Gab es einen Unterschied zwischen Sommer 2003 und Sommer 2023?**
    Tipp: Filtere jeweils die Monate Juni–August der Jahre 2003 und 2023 und vergleiche die Durchschnittstemperaturen. Der Sommer 2003 war übrigens der heißeste seit Aufzeichnung!
 
-5. **Welcher Tag war der absolute Rekord-Hitzetag in Berlin seit 1990?**
+5. **Welcher Tag war der absolute Rekord-Hitzetag in Münster seit 1990?**
    Tipp: `df.nlargest(1, "temperature_2m_max")`
 
 ---
 
 ## Herausforderungen
 
-### Herausforderung 1: Erwärmt sich Berlin wirklich?
+Wenn du die Erkundungsfragen bearbeitet hast, versuche dich an diesen kniffligeren Aufgaben:
 
-Zeige mit einer **Trendlinie**, ob die Jahresdurchschnittstemperatur in Berlin über die letzten 35 Jahre gestiegen ist.
+### Herausforderung 1: Erwärmt sich Münster wirklich?
+
+Zeige mit einer **Trendlinie**, ob die Jahresdurchschnittstemperatur in Münster über die letzten 35 Jahre gestiegen ist.
 
 Schritte:
 1. Berechne für jedes Jahr den Durchschnitt der Maximaltemperaturen
@@ -120,12 +133,12 @@ In Plotly geht das so:
 ```python
 import plotly.express as px
 
-jahres_avg = berlin.groupby("jahr")["temperature_2m_max"].mean().reset_index()
+jahres_avg = muenster.groupby("jahr")["temperature_2m_max"].mean().reset_index()
 
 fig = px.scatter(
     jahres_avg, x="jahr", y="temperature_2m_max",
     trendline="ols",   # OLS = Ordinary Least Squares = lineare Regression
-    title="Temperaturtrend Berlin 1990–2024",
+    title="Temperaturtrend Münster 1990–2024",
     labels={"temperature_2m_max": "Ø Maximaltemperatur (°C)", "jahr": "Jahr"}
 )
 fig.show()
@@ -135,7 +148,7 @@ fig.show()
 
 ### Herausforderung 2: Städtevergleich
 
-Lade Daten für zwei Städte (z.B. Berlin und München) und vergleiche sie in deinem Dashboard:
+Lade Daten für zwei Städte (z.B. Münster und Berlin) und vergleiche sie in deinem Dashboard:
 
 - Haben beide den gleichen Temperaturtrend?
 - Wo regnet es mehr?
@@ -159,60 +172,7 @@ Dein Dashboard soll zeigen: "Was verraten uns 35 Jahre Wetterdaten über den Kli
 - **Stadtauswahl:** Dropdown mit mehreren Städten
 - **Niederschlag:** Zweiter Tab oder Abschnitt mit Regendaten
 
-### Beispiel-Struktur für Gradio
-
-```python
-import gradio as gr
-import plotly.express as px
-import pandas as pd
-import requests
-
-STAEDTE = {
-    "Berlin": (52.52, 13.41),
-    "München": (48.14, 11.58),
-    "Hamburg": (53.55, 10.00),
-}
-
-def lade_wetterdaten(stadt, latitude, longitude):
-    url = "https://archive-api.open-meteo.com/v1/archive"
-    params = {
-        "latitude": latitude, "longitude": longitude,
-        "start_date": "1990-01-01", "end_date": "2024-12-31",
-        "daily": ["temperature_2m_max", "precipitation_sum"],
-        "timezone": "Europe/Berlin"
-    }
-    r = requests.get(url, params=params).json()
-    df = pd.DataFrame(r["daily"])
-    df["date"] = pd.to_datetime(df["time"])
-    df["jahr"] = df["date"].dt.year
-    df["stadt"] = stadt
-    return df
-
-def zeige_trend(stadtname):
-    lat, lon = STAEDTE[stadtname]
-    df = lade_wetterdaten(stadtname, lat, lon)
-    jahres_avg = df.groupby("jahr")["temperature_2m_max"].mean().reset_index()
-    fig = px.scatter(
-        jahres_avg, x="jahr", y="temperature_2m_max",
-        trendline="ols",
-        title=f"Temperaturtrend {stadtname} 1990–2024"
-    )
-    return fig
-
-with gr.Blocks() as demo:
-    gr.Markdown("# Klimadaten Explorer")
-    stadt = gr.Dropdown(choices=list(STAEDTE.keys()), value="Berlin", label="Stadt")
-    trend_plot = gr.Plot()
-    stadt.change(fn=zeige_trend, inputs=stadt, outputs=trend_plot)
-    demo.load(fn=zeige_trend, inputs=stadt, outputs=trend_plot)
-
-demo.launch()
-```
-
-> **Hinweis:** Das Laden der Daten dauert beim ersten Mal ein paar Sekunden (echter API-Aufruf). Das ist normal!
-
 ---
 
+Wenn du fertig bist, kannst du dein Dashboard mit `gradio deploy` öffentlich machen.
 ## Viel Spaß!
-
-Du arbeitest hier mit echten Messdaten des Deutschen Wetterdienstes und anderer Quellen – genauso wie Klimaforscher. Was du entdeckst, ist keine Simulation: es ist die Realität. Wenn du fertig bist, kannst du dein Dashboard mit `gradio deploy` öffentlich machen.

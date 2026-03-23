@@ -1,4 +1,4 @@
-.PHONY: uv-install uv-add uv-remove lint
+.PHONY: uv-install uv-add uv-remove lint gradio streamlit
 
 # Alle Pakete aus pyproject.toml installieren
 uv-install:
@@ -21,6 +21,14 @@ ifndef pkg
 endif
 	uv remove $(pkg)
 	uv sync
+
+# Gradio-Dashboard starten (lädt automatisch neu bei Änderungen)
+gradio:
+	uv run gradio app_gradio.py
+
+# Streamlit-Dashboard starten (lädt automatisch neu bei Änderungen)
+streamlit:
+	uv run streamlit run app_streamlit.py
 
 # Code auf Fehler und Formatierung prüfen
 lint:
