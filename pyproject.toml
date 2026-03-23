@@ -1,0 +1,25 @@
+[project]
+name = "daten-entdecker"
+version = "0.1.0"
+description = "Praktikumsprojekte zur Datenexploration"
+requires-python = ">=3.14"
+dependencies = [
+    "pandas",
+    "plotly",
+    "requests",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit",
+    "ruff",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# E/W = pycodestyle, F = pyflakes, I = isort
+select = ["E", "W", "F", "I"]
+# Variablennamen wie df, px sind im Data-Science-Kontext üblich → nicht meckern
+ignore = ["E501"]
